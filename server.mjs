@@ -1,0 +1,51 @@
+import http from 'node:http';
+import {readFile} from 'node:fs/promises';
+import {Readable} from 'node:stream';
+import {pipeline} from 'node:stream/promises';
+import {loadEnvFile} from 'node:process';
+import {GET as prepare} from './api/prepare.mjs';
+
+try {
+  loadEnvFile(new URL('./.env', import.meta.url));
+} catch (error) {
+  if (error.code !== 'ENOENT') throw error;
+}
+
+const port = Number(process.env.PORT ?? 4173);
+const files = {
+  '/': ['index.html', 'text/html'], '/index.html': ['index.html', 'text/html'],
+  '/studio.css': ['studio.css', 'text/css'], '/studio.js': ['studio.js', 'text/javascript'],
+  '/sample.js': ['sample.js', 'text/javascript'], '/renderer.js': ['renderer.js', 'text/javascript'],
+  '/assets.js': ['assets.js', 'text/javascript'],
+};
+
+http.createServer(async (req, res) => {
+  const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
+  try {
+    if (url.pathname === '/api/prepare') {
+      const abort = new AbortController();
+      res.once('close', () => abort.abort());
+      const request = new Request(url, {
+        method: req.method,
+        headers: req.headers,
+        signal: abort.signal,
+        ...(req.method === 'POST' && {body: Readable.toWeb(req), duplex: 'half'}),
+      });
+      const result = await prepare(request);
+      res.writeHead(result.status, Object.fromEntries(result.headers));
+      if (result.body) await pipeline(Readable.fromWeb(result.body), res);
+      else res.end();
+      return;
+    }
+    if (!Object.hasOwn(files, url.pathname)) {
+      res.writeHead(404).end('Not found');
+      return;
+    }
+    const [file, type] = files[url.pathname];
+    res.writeHead(200, {'content-type': type + '; charset=utf-8', 'cache-control': 'no-store'});
+    res.end(await readFile(new URL('./site/' + file, import.meta.url)));
+  } catch {
+    if (!res.headersSent) res.writeHead(500);
+    if (!res.destroyed) res.end();
+  }
+}).listen(port, '127.0.0.1', () => console.log(`Banana Lab is running at http://127.0.0.1:${port}/`));

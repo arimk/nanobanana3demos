@@ -1,0 +1,8 @@
+{
+  "name": "banana-lab",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {"node": ">=20.12"},
+  "scripts": {"dev": "node server.mjs", "start": "node server.mjs"}
+}
