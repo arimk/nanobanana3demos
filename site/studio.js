@@ -234,8 +234,6 @@ $('export').addEventListener('click', () => {
   download(canvas, `${name}-${view}.png`);
 });
 $('sample').addEventListener('click', () => { setScene(sample); resetRig(); });
-$('browse').addEventListener('click', () => $('demos').showModal());
-$('open-studio').addEventListener('click', () => $('demos').close());
 
 bindImageImport({
   kinds: ['layers', 'normals', 'depth'],

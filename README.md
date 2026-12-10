@@ -1,6 +1,6 @@
 # Banana Lab
 
-A browser-based portal for Nano Banana 3 demos. Use **All demos** to switch between them.
+A browser-based portal for Nano Banana 3 demos. Choose a demo from the thumbnail gallery or use **All demos** to return to the homepage.
 
 - **Real-Time Relighting Studio** lets you drag up to four point lights over a scene. Select a light to control color, intensity, height and falloff. Compare the original with the relit image, inspect maps, toggle or download layers, and save the current view as PNG.
 - **Parallax Viewer** repositions separated layers as you move the mouse, drag on touchscreens, or press the arrow keys in the viewport. On a supported phone, select **Enable tilt** and allow motion access. **Center view** resets the viewpoint and recalibrates phone tilt.

@@ -10,7 +10,7 @@
   <script type="module" src="./parallax.js"></script>
 </head>
 <body class="parallax">
-  <header class="topbar"><a class="brand" href="./index.html"><span class="logo" aria-hidden="true">✷</span> Banana Lab</a><button type="button" class="quiet" id="browse">All demos</button></header>
+  <header class="topbar"><a class="brand" href="./index.html"><span class="logo" aria-hidden="true">✷</span> Banana Lab</a><a class="quiet nav-link" href="./index.html">All demos</a></header>
   <main>
     <section class="intro">
       <div><p class="eyebrow">NANO BANANA 3 / IMAGE EXPERIMENTS</p><h1>Parallax Viewer</h1><p class="subtitle">Move through a still image with your mouse, touch, or phone tilt.</p></div>
@@ -40,7 +40,6 @@
     </div>
     <p id="status" role="status" class="status"></p>
   </main>
-  <dialog id="demos"><div class="dialog-head"><h2>All demos</h2><form method="dialog"><button class="quiet">Close</button></form></div><a class="demo-card" href="./index.html"><strong>Real-Time Relighting Studio</strong><span>Surface normals, depth and image layers</span></a><button id="open-parallax" class="demo-card"><strong>Parallax Viewer</strong><span>Depth-driven motion from separated image layers</span></button></dialog>
   <dialog id="import"><div class="dialog-head"><h2>Prepare your image</h2><form method="dialog"><button class="quiet">Close</button></form></div>
     <form id="import-form">
       <p>Generate transparent layers and a depth map with Nano Banana 3. Your selected image goes to Google when you start.</p>

@@ -237,8 +237,6 @@ $('strength').addEventListener('input', () => {
 for (const tab of tabs) tab.addEventListener('click', () => setView(tab.dataset.view));
 $('center').addEventListener('click', center);
 $('sample').addEventListener('click', () => setScene(sample));
-$('browse').addEventListener('click', () => $('demos').showModal());
-$('open-parallax').addEventListener('click', () => $('demos').close());
 
 bindImageImport({
   kinds: ['layers', 'depth'],

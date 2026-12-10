@@ -65,9 +65,6 @@ dialog p{line-height:1.48;color:var(--muted)}
 dialog label{display:grid;gap:.45rem;margin-top:.9rem}
 dialog input{width:100%;padding:.55rem;border-radius:6px;border:1px solid #45454a;background:var(--well);color:var(--text)}
 [hidden]{display:none!important}
-.demo-card{display:grid;gap:.34rem;text-align:left;width:100%;padding:1rem;margin-top:.8rem}
-.demo-card span{color:var(--muted);font-weight:400}
-a.demo-card{border:1px solid #3b3b40;border-radius:7px;background:#272729;color:inherit;text-decoration:none}
-a.demo-card:hover{background:#37373a}
+.nav-link{padding:.56rem .78rem;border-radius:7px;font-size:.88rem;font-weight:650;text-decoration:none}
 @media(max-width:850px){.workspace{grid-template-columns:minmax(0,1fr) 250px}main{padding-top:1.8rem}.intro{align-items:start;flex-direction:column}}
 @media(max-width:660px){.workspace{grid-template-columns:minmax(0,1fr)}.viewer-top{gap:.15rem;padding:.4rem}.tabs button,.download{font-size:.81rem;padding:.42rem .35rem}.stage{padding:.55rem}.handle{width:29px;height:29px}}

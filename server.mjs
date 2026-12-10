@@ -19,6 +19,9 @@ const files = {
   '/assets.js': ['assets.js', 'text/javascript'], '/import.js': ['import.js', 'text/javascript'],
   '/parallax.html': ['parallax.html', 'text/html'], '/parallax.js': ['parallax.js', 'text/javascript'],
   '/parallax.css': ['parallax.css', 'text/css'],
+  '/relighting.html': ['relighting.html', 'text/html'], '/gallery.css': ['gallery.css', 'text/css'],
+  '/relighting-preview.png': ['relighting-preview.png', 'image/png'],
+  '/parallax-preview.png': ['parallax-preview.png', 'image/png'],
 };
 
 http.createServer(async (req, res) => {
@@ -44,7 +47,7 @@ http.createServer(async (req, res) => {
       return;
     }
     const [file, type] = files[url.pathname];
-    res.writeHead(200, {'content-type': type + '; charset=utf-8', 'cache-control': 'no-store'});
+    res.writeHead(200, {'content-type': type.startsWith('text/') ? type + '; charset=utf-8' : type, 'cache-control': 'no-store'});
     res.end(await readFile(new URL('./site/' + file, import.meta.url)));
   } catch {
     if (!res.headersSent) res.writeHead(500);
