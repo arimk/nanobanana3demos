@@ -13,7 +13,7 @@
   <header class="topbar"><a class="brand" href="./index.html"><span class="logo" aria-hidden="true">✷</span> Banana Lab</a><a class="quiet nav-link" href="./index.html">All demos</a></header>
   <main>
     <section class="intro">
-      <div><p class="eyebrow">NANO BANANA 3 / IMAGE EXPERIMENTS</p><h1>Parallax Viewer</h1><p class="subtitle">Move through a still image with your mouse, touch, or phone tilt.</p></div>
+      <div><p class="eyebrow">NANO BANANA 3 / IMAGE EXPERIMENTS</p><h1>Parallax Viewer</h1><p class="subtitle">Orbit through the depth of a still image with your mouse, touch, or phone tilt.</p></div>
       <div class="actions"><button id="sample" type="button">Load sample</button><button id="upload" type="button" class="primary">Upload image</button></div>
     </section>
     <div class="workspace">
@@ -21,17 +21,19 @@
         <div class="viewer-top"><div class="tabs" role="group" aria-label="Scene view">
           <button type="button" data-view="scene" aria-pressed="true">Parallax</button><button type="button" data-view="original" aria-pressed="false">Original</button><button type="button" data-view="depth" aria-pressed="false">Depth</button>
         </div><button id="center" class="quiet" type="button">Center view</button></div>
-        <div class="stage"><div class="parallax-frame" id="frame" tabindex="0" aria-label="Image viewpoint. Use arrow keys to move and the Home key to center.">
-          <div class="parallax-world" id="world" aria-hidden="true"></div>
+        <div class="stage"><div class="parallax-frame" id="frame" tabindex="0" aria-label="3D image viewer. Drag or use arrow keys to orbit. Press Home to center.">
+          <canvas class="parallax-surface" id="surface" aria-hidden="true"></canvas>
+          <div class="parallax-world" id="world" aria-hidden="true" hidden></div>
           <div class="parallax-reference" id="reference" aria-hidden="true" hidden></div>
         </div></div>
         <footer class="viewer-foot"><span id="scene-name"></span><span id="scene-size"></span></footer>
       </section>
       <aside class="inspector" aria-label="Parallax controls">
         <section class="panel">
-          <div class="panel-head"><h2>Viewpoint</h2></div>
+          <div class="panel-head"><h2>Camera</h2><span class="meta" id="camera-position"></span></div>
           <div class="properties parallax-properties">
-            <label>Depth strength <output id="strength-val"></output><input id="strength" type="range" min="0" max="1.7" step="0.05" value="1"></label>
+            <label>Depth strength <output id="strength-val"></output><input id="strength" type="range" min="0" max="1.7" step="0.05" value="1.1"></label>
+            <label>Zoom <output id="zoom-val"></output><input id="zoom" type="range" min="0.8" max="1.55" step="0.05" value="1"></label>
           </div>
           <button id="tilt" type="button" aria-pressed="false">Enable tilt</button><p class="meta tilt-note" id="tilt-note" role="status" hidden></p>
         </section>

@@ -3,7 +3,7 @@
 A browser-based portal for Nano Banana 3 demos. Choose a demo from the thumbnail gallery or use **All demos** to return to the homepage.
 
 - **Real-Time Relighting Studio** lets you drag up to four point lights over a scene. Select a light to control color, intensity, height and falloff. Compare the original with the relit image, inspect maps, toggle or download layers, and save the current view as PNG.
-- **Parallax Viewer** repositions separated layers as you move the mouse, drag on touchscreens, or press the arrow keys in the viewport. On a supported phone, select **Enable tilt** and allow motion access. **Center view** resets the viewpoint and recalibrates phone tilt.
+- **Parallax Viewer** turns image layers into textured depth meshes. Drag or use the arrow keys in the viewport to orbit, and use the zoom and depth controls to explore the scene. On a supported phone, select **Enable tilt** and allow motion access. **Center view** resets the orbit and recalibrates phone tilt.
 
 ## Run locally
 
@@ -34,6 +34,6 @@ The uploaded image’s original lighting remains baked into its colors. Expect a
 
 ## How parallax works
 
-The viewer requests layer decomposition and relative depth from the same source image. It samples the depth map at each layer's visible pixels and uses the median to control that plane's sideways motion. The inpainted background moves only slightly. Depth strength adjusts the movement range and the viewport has Original and Depth tabs for inspection.
+The viewer requests layer decomposition and relative depth from the same source image. It samples the depth map at each layer's visible pixels, turns each layer into a textured WebGL mesh, and estimates depths for hidden regions from nearby pixels on the same layer. The camera orbits and zooms with perspective projection. Depth strength adjusts surface relief and separation between meshes. The viewport has Original and Depth tabs, and falls back to flat parallax if WebGL is unavailable.
 
-This is a 2.5D view of the original composition. The viewer can reveal parts of the inpainted background behind cutouts. The extent of that reveal depends on how the model decomposed the scene.
+The viewer offers a limited orbit around the front of the scene. A single source image does not show the backs of objects. The extent of the reveal depends on the generated layers and how much the inpainted background fills in.

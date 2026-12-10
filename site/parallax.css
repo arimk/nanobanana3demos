@@ -3,7 +3,7 @@
 .parallax-frame:active{cursor:grabbing}
 .parallax-world,.parallax-reference{position:absolute;inset:0}
 .parallax-world{transform-style:preserve-3d}
-.parallax-plane,.parallax-reference canvas{display:block;width:100%;height:100%;position:absolute;inset:0}
+.parallax-surface,.parallax-plane,.parallax-reference canvas{display:block;width:100%;height:100%;position:absolute;inset:0}
 .parallax-plane{pointer-events:none;will-change:transform}
 .parallax-properties{margin:.75rem 0 .4rem}
 .tilt-note{margin:.55rem 0 0}

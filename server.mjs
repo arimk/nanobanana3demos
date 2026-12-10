@@ -19,6 +19,7 @@ const files = {
   '/assets.js': ['assets.js', 'text/javascript'], '/import.js': ['import.js', 'text/javascript'],
   '/parallax.html': ['parallax.html', 'text/html'], '/parallax.js': ['parallax.js', 'text/javascript'],
   '/parallax.css': ['parallax.css', 'text/css'],
+  '/orbit-renderer.js': ['orbit-renderer.js', 'text/javascript'],
   '/relighting.html': ['relighting.html', 'text/html'], '/gallery.css': ['gallery.css', 'text/css'],
   '/relighting-preview.png': ['relighting-preview.png', 'image/png'],
   '/parallax-preview.png': ['parallax-preview.png', 'image/png'],
