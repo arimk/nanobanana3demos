@@ -74,7 +74,7 @@ export async function prepareScene(file, credentials, progress, signal, kinds) {
   const issues = tasks.flatMap((result, index) => result.status === 'rejected' ? [`${labels[kinds[index]]} — ${result.reason.message}`] : []);
   if (issues.length) throw Error(issues.join(' '));
   const images = Object.fromEntries(tasks.map((task, index) => [kinds[index], task.value]));
-  const {layers: layerImages, normals: [normals] = [], depth: [depth]} = images;
+  const {layers: layerImages, normals: [normals] = [], depth: [depth] = []} = images;
   const layers = layerImages.map((image, i) => ({image, name: i === 0 ? 'Background' : `Foreground ${i}`}));
   return {name: file.name, original: frame.original, layers, normals, depth};
 }

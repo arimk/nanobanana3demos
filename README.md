@@ -4,6 +4,7 @@ A browser-based portal for Nano Banana 3 demos. Choose a demo from the thumbnail
 
 - **Real-Time Relighting Studio** lets you drag up to four point lights over a scene. Select a light to control color, intensity, height and falloff. Compare the original with the relit image, inspect maps, toggle or download layers, and save the current view as PNG.
 - **Parallax Viewer** turns image layers into textured depth meshes. Drag or use the arrow keys in the viewport to orbit, and use the zoom and depth controls to explore the scene. On a supported phone, select **Enable tilt** and allow motion access. **Center view** resets the orbit and recalibrates phone tilt.
+- **Surface Lettering** lets you type a label, choose a typeface and ink color, then drag the text onto a selected object. Adjust the size, angle and wrap, compare it with the original, or save the finished design as PNG. The included soda can is ready to edit without a key.
 
 ## Run locally
 
@@ -20,7 +21,7 @@ Open [127.0.0.1:4173](http://127.0.0.1:4173). The included Orbital Forms scene w
 | Host | What works |
 | --- | --- |
 | **Vercel** | Full studio and uploads. Import the repository, select **Other** as the framework preset if prompted, and deploy. `vercel.json` sets the static output to `site` and gives the Node function up to 300 seconds. With no environment variables, visitors use their own Gemini keys. |
-| **GitHub Pages** | Both demos work with the included sample. In **Settings → Pages**, choose **GitHub Actions** and run the included workflow. Pages serves the static `site` folder, and uploads need the Vercel or local backend. |
+| **GitHub Pages** | All demos work with their included samples. In **Settings → Pages**, choose **GitHub Actions** and run the included workflow. Pages serves the static `site` folder, and uploads need the Vercel or local backend. |
 
 For a public Vercel deployment, leave the server key unset to charge API usage to each visitor’s project. A private instance can set both `GEMINI_API_KEY` and a long random `STUDIO_ACCESS_CODE` in Vercel, then redeploy. The code unlocks the server key. A server key alone on Vercel leaves visitor-key mode enabled. Keep keys out of Git and browser build variables. Visitor keys are sent to the same-origin function over HTTPS when deployed and forwarded to Google. The app clears the key field when the dialog closes. Uploads and returned assets stay in browser memory after preparation. [Google API keys](https://aistudio.google.com/docs/api-key) · [Vercel environment variables](https://vercel.com/docs/environment-variables)
 
@@ -37,3 +38,9 @@ The uploaded image’s original lighting remains baked into its colors. Expect a
 The viewer requests layer decomposition and relative depth from the same source image. It samples the depth map at each layer's visible pixels, turns each layer into a textured WebGL mesh, and estimates depths for hidden regions from nearby pixels on the same layer. The camera orbits and zooms with perspective projection. Depth strength adjusts surface relief and separation between meshes. The viewport has Original and Depth tabs, and falls back to flat parallax if WebGL is unavailable.
 
 The viewer offers a limited orbit around the front of the scene. A single source image does not show the backs of objects. The extent of the reveal depends on the generated layers and how much the inpainted background fills in.
+
+## How surface lettering works
+
+The upload workflow requests transparent object layers and a camera-space normal map from Nano Banana 3. Choose a foreground layer to mask the ink. The renderer integrates the normal angles along each axis so text compresses at steep angles, then shades the ink using the photograph beneath it. Editing, dragging, and PNG export happen in the browser. The resulting fit depends on the generated mask and normals.
+
+[fofr's live SVG editing examples](https://fofr.ai/live-svg-editing-with-nano-banana-3) inspired the live wrapped lettering interaction.

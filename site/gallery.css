@@ -1,7 +1,7 @@
 .gallery{width:min(1220px,100%);padding-top:clamp(2rem,6vw,5rem)}
 .gallery .intro{margin-bottom:clamp(1.6rem,3.8vw,2.7rem)}
 .gallery h1{font-size:clamp(2.5rem,7vw,5rem)}
-.demo-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(.85rem,2.25vw,1.7rem);margin:0;padding:0;list-style:none}
+.demo-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(.85rem,2.25vw,1.7rem);margin:0;padding:0;list-style:none}
 .demo-card{display:flex;flex-direction:column;height:100%;border:1px solid var(--border);border-radius:11px;overflow:hidden;background:var(--panel);color:var(--text);text-decoration:none}
 .demo-card:hover{border-color:#77705b}
 .demo-card:hover h2{color:var(--accent)}
@@ -9,4 +9,5 @@
 .demo-copy{padding:clamp(1rem,2vw,1.55rem)}
 .demo-copy h2{font-size:clamp(1.15rem,2.3vw,1.65rem)}
 .demo-copy p{margin:.45rem 0 0;color:var(--muted);line-height:1.55}
+@media(max-width:900px){.demo-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:620px){.demo-grid{grid-template-columns:minmax(0,1fr)}}
