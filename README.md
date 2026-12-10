@@ -7,6 +7,9 @@ A browser-based portal for Nano Banana 3 demos. Choose a demo from the thumbnail
 - **Surface Lettering** lets you type a label, choose a typeface and ink color, then drag the text onto a selected object. Adjust the size, angle and wrap, compare it with the original, or save the finished design as PNG. The included soda can is ready to edit without a key.
 - **Move Layers** lets you select an object in the viewport or layer list, drag it sideways or vertically, and change its depth with the Z slider or Page Up and Page Down. Switch to **Orbit scene** to inspect the layout from an angle. **Reset layout** restores the original placement of the extracted cutouts.
 - **Text Between Layers** lets you add multiple text blocks. Select a block in the layer stack and use **Placement** to put it behind a foreground object or in front of the whole scene. Drag to move the text and save the composited PNG.
+- **Interactive Focus Camera** lets you click a subject to focus, switch between preset focus distances, and adjust aperture, bokeh shape, highlights, and focus transition speed. Uploads use one relative depth map. The lens effect runs in the browser.
+- **Virtual Object Placement** has a chair, side table, planter, and floor lamp. Add an item and click a spot in the photo, then adjust size, rotation, or depth offset. The relative depth map lets photographed objects occlude virtual furniture.
+- **Cinematic Camera Studio** offers push-in, pan, orbit, and dolly zoom moves. Adjust depth, strength, and duration, scrub the timeline, and export a video. Export uses the browser's canvas recorder and saves WebM or MP4 depending on codec support.
 
 ## Run locally
 

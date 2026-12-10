@@ -5,7 +5,8 @@ const zeroOffset = [0, 0, 0];
 
 const vertexSource = `
 attribute vec3 surface;
-uniform float aspect, yaw, pitch, strength, zoom, layerBias;
+uniform float aspect, yaw, pitch, strength, zoom, lens, layerBias;
+uniform vec2 pan;
 uniform vec3 translation;
 varying vec2 uv;
 void main() {
@@ -17,7 +18,7 @@ void main() {
   float cy = cos(yaw), sy = sin(yaw), cx = cos(pitch), sx = sin(pitch);
   p = vec3(cy*p.x + sy*p.z, p.y, -sy*p.x + cy*p.z);
   p = vec3(p.x, cx*p.y - sx*p.z, sx*p.y + cx*p.z - focus / zoom);
-  gl_Position = vec4(p.x * focus / aspect, p.y * focus, -1.02*p.z - .202, -p.z);
+  gl_Position = vec4((p.x-pan.x)*focus*lens/aspect, (p.y-pan.y)*focus*lens, -1.02*p.z-.202, -p.z);
 }`;
 
 const fragmentSource = `
@@ -51,13 +52,16 @@ export function projectLayerCenter(layer,index,camera,aspect) {
   const [x,y,rotatedZ]=rotateX(rotateY(point,camera.yaw),camera.pitch);
   const distance=focus/camera.zoom-rotatedZ;
   if(distance<=.1) return null;
-  return [.5+x*focus/(2*aspect*distance),.5-y*focus/(2*distance)];
+  const lens=camera.lens ?? 1;
+  return [.5+(x-(camera.panX ?? 0))*focus*lens/(2*aspect*distance),
+    .5-(y-(camera.panY ?? 0))*focus*lens/(2*distance)];
 }
 
 export function pointOnLayerPlane(u,v,layer,index,camera,aspect) {
   const unrotate=point=>rotateY(rotateX(point,-camera.pitch),-camera.yaw);
-  const [ox,oy,oz]=unrotate([0,0,focus/camera.zoom]);
-  const [dx,dy,dz]=unrotate([(u*2-1)*aspect/focus,(1-v*2)/focus,-1]);
+  const lens=camera.lens ?? 1;
+  const [ox,oy,oz]=unrotate([camera.panX ?? 0,camera.panY ?? 0,focus/camera.zoom]);
+  const [dx,dy,dz]=unrotate([(u*2-1)*aspect/(focus*lens),(1-v*2)/(focus*lens),-1]);
   if(Math.abs(dz)<.01) return null;
   const z=localZ(layer,index,camera)+(layer.offset ?? zeroOffset)[2];
   const distance=(z-oz)/dz;
@@ -195,12 +199,13 @@ export function createOrbitRenderer(canvas, fallback) {
         fallback.replaceChildren(...layers.map(layer => layer.image));
       },
       draw(camera) {
-        const {yaw, pitch, strength, zoom} = camera;
+        const {yaw,pitch,strength,zoom,lens=1,panX=0,panY=0}=camera;
         this.layers.forEach(layer => {
           layer.image.hidden = !layer.visible;
           const shift = (1 + layer.nearness*6) * strength;
           const [x,y,z]=layer.offset ?? zeroOffset;
-          layer.image.style.transform = `translate(${yaw*shift+x*35}%, ${pitch*shift-y*50}%) scale(${zoom + .075*strength + z*.24})`;
+          const parallax=.67+layer.nearness*.52;
+          layer.image.style.transform = `translate(${yaw*shift+x*35-panX*35*parallax}%, ${pitch*shift-y*50+panY*50*parallax}%) scale(${zoom*lens + .075*strength + z*.24})`;
         });
       },
     };
@@ -224,7 +229,7 @@ export function createOrbitRenderer(canvas, fallback) {
   gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
   const attribute = gl.getAttribLocation(shader, 'surface');
   gl.enableVertexAttribArray(attribute);
-  const uniforms = Object.fromEntries(['aspect','yaw','pitch','strength','zoom','layerBias','translation','pickId']
+  const uniforms = Object.fromEntries(['aspect','yaw','pitch','strength','zoom','lens','pan','layerBias','translation','pickId']
     .map(name => [name, gl.getUniformLocation(shader, name)]));
   const buffer = (target, data) => {
     const handle = gl.createBuffer();
@@ -233,7 +238,7 @@ export function createOrbitRenderer(canvas, fallback) {
     return handle;
   };
   let meshes = [];
-  function draw({yaw,pitch,strength,zoom}, picking=false) {
+  function draw({yaw,pitch,strength,zoom,lens=1,panX=0,panY=0}, picking=false) {
     if(picking) gl.disable(gl.BLEND);
     else gl.enable(gl.BLEND);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
@@ -241,6 +246,8 @@ export function createOrbitRenderer(canvas, fallback) {
     gl.uniform1f(uniforms.pitch,pitch);
     gl.uniform1f(uniforms.strength,strength);
     gl.uniform1f(uniforms.zoom,zoom);
+    gl.uniform1f(uniforms.lens,lens);
+    gl.uniform2f(uniforms.pan,panX,panY);
     meshes.forEach((mesh,i)=>{
       if(!mesh.layer.visible) return;
       gl.uniform1f(uniforms.layerBias,i*.007);

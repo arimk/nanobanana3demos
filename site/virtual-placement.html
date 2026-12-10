@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Place real 3D furniture in a photo and let existing objects occlude it.">
+  <title>Virtual Object Placement · Banana Lab</title>
+  <link rel="stylesheet" href="./studio.css">
+  <link rel="stylesheet" href="./camera-demos.css">
+  <script type="module" src="./virtual-placement.js"></script>
+</head>
+<body class="virtual-placement">
+  <header class="topbar"><a class="brand" href="./index.html"><span class="logo" aria-hidden="true">✷</span> Banana Lab</a><a class="quiet nav-link" href="./index.html">All demos</a></header>
+  <main>
+    <section class="intro">
+      <div><p class="eyebrow">NANO BANANA 3 / IMAGE EXPERIMENTS</p><h1>Virtual Object Placement</h1><p class="subtitle">Place real 3D furniture in a photo and let existing objects occlude it.</p></div>
+      <div class="actions"><button id="sample" type="button">Load sample</button><button id="upload" type="button" class="primary">Upload image</button></div>
+    </section>
+    <div class="workspace">
+      <section class="viewer" aria-label="Scene viewport">
+        <div class="viewer-top"><div class="tabs" role="group" aria-label="Scene view"><button data-view="scene" aria-pressed="true" type="button">Placement</button><button data-view="original" aria-pressed="false" type="button">Original</button><button data-view="depth" aria-pressed="false" type="button">Depth</button></div><button id="export" class="quiet" type="button">Save PNG</button></div>
+        <div class="stage"><div class="experiment-frame" id="frame" tabindex="0" aria-label="Click to place the selected 3D object. Use arrow keys to nudge it."><canvas id="surface" aria-label="Photo and 3D objects"></canvas><span class="focus-mark" id="mark" aria-hidden="true"></span></div></div>
+        <footer class="viewer-foot"><span id="scene-name"></span><span id="scene-size"></span></footer>
+      </section>
+      <aside class="inspector" aria-label="Scene controls"><section class="panel camera-panel"><div class="panel-head"><h2>Furniture</h2></div>
+  <div class="quick-actions" id="library" aria-label="Available models"></div>
+  <div class="layer-list" id="objects"></div>
+</section>
+<section class="panel camera-panel" id="editor" hidden><div class="panel-head"><h2>Selected object</h2><button id="remove" type="button" class="quiet">Remove</button></div>
+  <div class="properties"><label>Size <output id="size-val"></output><input id="size" type="range" min="45" max="165" step="1"></label>
+  <label>Rotation <output id="rotation-val"></output><input id="rotation" type="range" min="-180" max="180" step="1"></label>
+  <label>Depth offset <output id="offset-val"></output><input id="offset" type="range" min="-25" max="25" step="1"></label></div>
+  <div class="panel-actions"><label><input id="occlusion" type="checkbox" checked> Scene occlusion</label></div>
+</section></aside>
+    </div>
+    <p id="status" role="status" class="status"></p>
+  </main>
+  <dialog id="import"><div class="dialog-head"><h2>Prepare your image</h2><form method="dialog"><button class="quiet">Close</button></form></div>
+    <form id="import-form">
+      <p>Nano Banana 3 estimates scene depth so it can hide parts of a virtual object behind your furniture. Your selected image goes to Google when you start.</p>
+      <label class="file-label">Image <input id="file" type="file" accept="image/png,image/jpeg,image/webp" required></label>
+      <label id="key-row">Gemini API key <input id="key" type="password" maxlength="256" placeholder="Paste your Gemini API key" autocomplete="off" spellcheck="false"></label>
+      <p id="key-note" class="meta">Your key is used for this request and cleared when the dialog closes. <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">Get a Gemini key</a></p>
+      <p id="import-status" role="status"></p>
+      <button id="prepare" type="submit" class="primary">Generate depth map</button>
+    </form>
+  </dialog>
+</body>
+</html>
