@@ -10,6 +10,9 @@ A browser-based portal for Nano Banana 3 demos. Choose a demo from the thumbnail
 - **Interactive Focus Camera** lets you click a subject to focus, switch between preset focus distances, and adjust aperture, bokeh shape, highlights, and focus transition speed. Uploads use one relative depth map. The lens effect runs in the browser.
 - **Virtual Object Placement** has a chair, side table, planter, and floor lamp. Add an item and click a spot in the photo, then adjust size, rotation, or depth offset. The relative depth map lets photographed objects occlude virtual furniture.
 - **Cinematic Camera Studio** offers push-in, pan, orbit, and dolly zoom moves. Adjust depth, strength, and duration, scrub the timeline, and export a video. Export uses the browser's canvas recorder and saves WebM or MP4 depending on codec support.
+- **Virtual Flashlight** uses depth and normals to light a darkened image as you aim the beam. Adjust width, warmth, ambient light, and simulated shadows.
+- **Weather Machine** adds depth-aware rain, snow, fog, or falling leaves. Set the intensity and wind, pause the weather, or compare it with the original.
+- **Particle Disintegration** breaks a selected cutout into colored fragments. Scrub or reverse the effect, adjust drift and spread, and let closer objects hide particles as they cross the scene.
 
 ## Run locally
 

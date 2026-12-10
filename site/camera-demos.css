@@ -1,9 +1,12 @@
 .focus-camera{--accent:#f3c997}
 .virtual-placement{--accent:#a9debb}
 .cinematic-camera{--accent:#c6bbff}
+.flashlight{--accent:#ffdc99}
+.weather-machine{--accent:#b4dcfa}
+.particle-disintegration{--accent:#f1ace1}
 .experiment-frame{position:relative;width:100%;max-width:var(--scene-max,900px);border-radius:4px;overflow:hidden;background:var(--well);box-shadow:0 8px 26px #0007;line-height:0}
 .experiment-frame canvas{display:block;width:100%;height:auto;aspect-ratio:var(--scene-ratio,3 / 2)}
-.focus-camera .experiment-frame,.virtual-placement .experiment-frame{cursor:crosshair;touch-action:manipulation}
+.focus-camera .experiment-frame,.virtual-placement .experiment-frame,.flashlight .experiment-frame,.particle-disintegration .experiment-frame{cursor:crosshair;touch-action:manipulation}
 .focus-mark{position:absolute;width:37px;height:29px;transform:translate(-50%,-50%);border:1px solid #fff9;border-radius:4px;pointer-events:none;box-shadow:0 0 0 1px #17191c80}
 .focus-mark::before,.focus-mark::after{content:'';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--accent)}
 .focus-mark::before{width:7px;height:1px}.focus-mark::after{width:1px;height:7px}

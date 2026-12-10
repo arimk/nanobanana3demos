@@ -1,5 +1,5 @@
 import {makeCanvas} from './assets.js';
-import {depthSampler} from './depth-data.js';
+import {depthSampler,depthFromLayers} from './depth-data.js';
 import {bindImageImport} from './import.js';
 import {textLayersSample} from './text-layers-sample.js';
 import {createOrbitRenderer} from './orbit-renderer.js';
@@ -14,23 +14,7 @@ let scene,sample,centerDepth,view='motion',time=0,playing=false,started,pending,
 
 function example(){
   const scene=textLayersSample();
-  const {width,height}=scene.original;
-  const depth=makeCanvas(width,height),out=depth.getContext('2d');
-  for(const [index,layer] of scene.layers.entries()){
-    const patch=makeCanvas(width,height),ctx=patch.getContext('2d');
-    ctx.drawImage(layer.image,0,0);
-    ctx.globalCompositeOperation='source-in';
-    const base=[.97,.78,.56,.25][index];
-    const gradient=ctx.createLinearGradient(0,0,0,height);
-    for(const [stop,value] of [[0,base],[1,base-(index===0 ? 0 : .13)]]){
-      const shade=Math.round(value*255);
-      gradient.addColorStop(stop,`rgb(${shade},${shade},${shade})`);
-    }
-    ctx.fillStyle=gradient;
-    ctx.fillRect(0,0,width,height);
-    out.drawImage(patch,0,0);
-  }
-  return {...scene,depth,name:'Alpine Camera'};
+  return {...scene,depth:depthFromLayers(scene,[.97,.78,.56,.25]),name:'Alpine Camera'};
 }
 
 function cameraAt(position){
