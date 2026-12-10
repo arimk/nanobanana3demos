@@ -45,13 +45,12 @@ function checkForeground(canvas) {
   if (!clear || !solid) throw Error('A foreground layer came back empty or without transparent areas.');
 }
 
-export async function prepareScene(file, credentials, progress, signal) {
+export async function prepareScene(file, credentials, progress, signal, kinds) {
   const bitmap = await createImageBitmap(file);
   let frame;
   try { frame = fitImage(bitmap); } finally { bitmap.close(); }
   const data = frame.padded.toDataURL('image/jpeg', .88).split(',')[1];
   const labels = {layers: 'Layers', normals: 'Normals', depth: 'Depth'};
-  const kinds = Object.keys(labels);
   let complete = 0;
   const tasks = await Promise.allSettled(kinds.map(async kind => {
     const response = await fetch('./api/prepare', {
@@ -74,7 +73,8 @@ export async function prepareScene(file, credentials, progress, signal) {
   }));
   const issues = tasks.flatMap((result, index) => result.status === 'rejected' ? [`${labels[kinds[index]]} — ${result.reason.message}`] : []);
   if (issues.length) throw Error(issues.join(' '));
-  const [[...layerImages], [normals], [depth]] = tasks.map(task => task.value);
+  const images = Object.fromEntries(tasks.map((task, index) => [kinds[index], task.value]));
+  const {layers: layerImages, normals: [normals] = [], depth: [depth]} = images;
   const layers = layerImages.map((image, i) => ({image, name: i === 0 ? 'Background' : `Foreground ${i}`}));
   return {name: file.name, original: frame.original, layers, normals, depth};
 }

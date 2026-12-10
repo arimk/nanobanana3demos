@@ -1,0 +1,10 @@
+.parallax{--accent:#b4edaf}
+.parallax-frame{width:100%;max-width:var(--scene-max,900px);aspect-ratio:var(--scene-ratio,3 / 2);position:relative;overflow:hidden;border-radius:4px;background:var(--well);box-shadow:0 8px 26px #0007;touch-action:none;perspective:1000px;cursor:grab}
+.parallax-frame:active{cursor:grabbing}
+.parallax-world,.parallax-reference{position:absolute;inset:0}
+.parallax-world{transform-style:preserve-3d}
+.parallax-plane,.parallax-reference canvas{display:block;width:100%;height:100%;position:absolute;inset:0}
+.parallax-plane{pointer-events:none;will-change:transform}
+.parallax-properties{margin:.75rem 0 .4rem}
+.tilt-note{margin:.55rem 0 0}
+.layer-depth{margin-left:auto;white-space:nowrap}

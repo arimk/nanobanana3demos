@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Look around an image using depth and transparent layers from Nano Banana 3.">
+  <title>Parallax Viewer · Banana Lab</title>
+  <link rel="stylesheet" href="./studio.css">
+  <link rel="stylesheet" href="./parallax.css">
+  <script type="module" src="./parallax.js"></script>
+</head>
+<body class="parallax">
+  <header class="topbar"><a class="brand" href="./index.html"><span class="logo" aria-hidden="true">✷</span> Banana Lab</a><button type="button" class="quiet" id="browse">All demos</button></header>
+  <main>
+    <section class="intro">
+      <div><p class="eyebrow">NANO BANANA 3 / IMAGE EXPERIMENTS</p><h1>Parallax Viewer</h1><p class="subtitle">Move through a still image with your mouse, touch, or phone tilt.</p></div>
+      <div class="actions"><button id="sample" type="button">Load sample</button><button id="upload" type="button" class="primary">Upload image</button></div>
+    </section>
+    <div class="workspace">
+      <section class="viewer" aria-label="Parallax viewport">
+        <div class="viewer-top"><div class="tabs" role="group" aria-label="Scene view">
+          <button type="button" data-view="scene" aria-pressed="true">Parallax</button><button type="button" data-view="original" aria-pressed="false">Original</button><button type="button" data-view="depth" aria-pressed="false">Depth</button>
+        </div><button id="center" class="quiet" type="button">Center view</button></div>
+        <div class="stage"><div class="parallax-frame" id="frame" tabindex="0" aria-label="Image viewpoint. Use arrow keys to move and the Home key to center.">
+          <div class="parallax-world" id="world" aria-hidden="true"></div>
+          <div class="parallax-reference" id="reference" aria-hidden="true" hidden></div>
+        </div></div>
+        <footer class="viewer-foot"><span id="scene-name"></span><span id="scene-size"></span></footer>
+      </section>
+      <aside class="inspector" aria-label="Parallax controls">
+        <section class="panel">
+          <div class="panel-head"><h2>Viewpoint</h2></div>
+          <div class="properties parallax-properties">
+            <label>Depth strength <output id="strength-val"></output><input id="strength" type="range" min="0" max="1.7" step="0.05" value="1"></label>
+          </div>
+          <button id="tilt" type="button" aria-pressed="false">Enable tilt</button><p class="meta tilt-note" id="tilt-note" role="status" hidden></p>
+        </section>
+        <section class="panel"><div class="panel-head"><h2>Scene layers</h2><span id="layer-count" class="meta"></span></div><div id="layer-list" class="layer-list"></div></section>
+      </aside>
+    </div>
+    <p id="status" role="status" class="status"></p>
+  </main>
+  <dialog id="demos"><div class="dialog-head"><h2>All demos</h2><form method="dialog"><button class="quiet">Close</button></form></div><a class="demo-card" href="./index.html"><strong>Real-Time Relighting Studio</strong><span>Surface normals, depth and image layers</span></a><button id="open-parallax" class="demo-card"><strong>Parallax Viewer</strong><span>Depth-driven motion from separated image layers</span></button></dialog>
+  <dialog id="import"><div class="dialog-head"><h2>Prepare your image</h2><form method="dialog"><button class="quiet">Close</button></form></div>
+    <form id="import-form">
+      <p>Generate transparent layers and a depth map with Nano Banana 3. Your selected image goes to Google when you start.</p>
+      <label class="file-label">Image <input id="file" type="file" accept="image/png,image/jpeg,image/webp" required></label>
+      <label id="key-row">Gemini API key <input id="key" type="password" maxlength="256" placeholder="Paste your Gemini API key" autocomplete="off" spellcheck="false"></label>
+      <p id="key-note" class="meta">Your key is used for this request and cleared when the dialog closes. <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">Get a Gemini key</a></p>
+      <p id="import-status" role="status"></p>
+      <button id="prepare" type="submit" class="primary">Generate layers and depth</button>
+    </form>
+  </dialog>
+</body>
+</html>

@@ -16,7 +16,9 @@ const files = {
   '/': ['index.html', 'text/html'], '/index.html': ['index.html', 'text/html'],
   '/studio.css': ['studio.css', 'text/css'], '/studio.js': ['studio.js', 'text/javascript'],
   '/sample.js': ['sample.js', 'text/javascript'], '/renderer.js': ['renderer.js', 'text/javascript'],
-  '/assets.js': ['assets.js', 'text/javascript'],
+  '/assets.js': ['assets.js', 'text/javascript'], '/import.js': ['import.js', 'text/javascript'],
+  '/parallax.html': ['parallax.html', 'text/html'], '/parallax.js': ['parallax.js', 'text/javascript'],
+  '/parallax.css': ['parallax.css', 'text/css'],
 };
 
 http.createServer(async (req, res) => {

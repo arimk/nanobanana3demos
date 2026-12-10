@@ -1,6 +1,7 @@
 import {sampleScene} from './sample.js';
 import {createRenderer} from './renderer.js';
-import {makeCanvas, prepareScene} from './assets.js';
+import {makeCanvas} from './assets.js';
+import {bindImageImport} from './import.js';
 
 const $ = id => document.getElementById(id);
 const canvas = $('canvas');
@@ -10,7 +11,6 @@ const hideMap = makeCanvas(1, 1);
 const tabs = [...document.querySelectorAll('[data-view]')];
 const properties = ['color', 'intensity', 'height', 'falloff', 'ambient'];
 let scene, sample, view = 'lit', lights, selected, ambient, serial, frameRequest, activePointer;
-let apiMode, generation;
 
 function resetRig() {
   lights = [
@@ -237,68 +237,13 @@ $('sample').addEventListener('click', () => { setScene(sample); resetRig(); });
 $('browse').addEventListener('click', () => $('demos').showModal());
 $('open-studio').addEventListener('click', () => $('demos').close());
 
-$('upload').addEventListener('click', async () => {
-  $('import-status').textContent = 'Checking upload availability…';
-  $('prepare').disabled = true;
-  $('import').showModal();
-  try {
-    apiMode = (await (await fetch('./api/prepare')).json()).mode;
-  } catch {
-    apiMode = undefined;
-  }
-  $('key-row').hidden = !apiMode || apiMode === 'local';
-  $('key-note').hidden = $('key-row').hidden;
-  $('key-row').firstChild.textContent = apiMode === 'protected' ? 'Gemini API key or studio access code ' : 'Gemini API key ';
-  $('file').disabled = !apiMode;
-  $('prepare').disabled = !apiMode;
-  $('import-status').textContent = apiMode ? '' : 'Image preparation requires the local server or a Vercel deployment. You can try the included sample here.';
-});
-$('import').addEventListener('close', () => {
-  generation?.abort();
-  generation = undefined;
-  $('key').value = '';
-  $('file').value = '';
-  $('file').disabled = false;
-});
-$('import-form').addEventListener('submit', async event => {
-  event.preventDefault();
-  if (generation || !apiMode) return;
-  const file = $('file').files[0];
-  const key = $('key').value.trim();
-  if (!file || !['image/png', 'image/jpeg', 'image/webp'].includes(file.type)) {
-    $('import-status').textContent = 'Choose a JPEG, PNG or WebP image.';
-    return;
-  }
-  if (apiMode !== 'local' && !key) {
-    $('import-status').textContent = 'Enter your Gemini API key or studio access code.';
-    return;
-  }
-  const credentials = {};
-  if (key) credentials['x-studio-key'] = key;
-  if (apiMode === 'protected' && key) credentials['x-studio-access'] = key;
-  const run = generation = new AbortController();
-  $('prepare').disabled = true;
-  $('file').disabled = true;
-  $('import-status').textContent = 'Generating layers and maps (0 of 3 ready). This can take several minutes.';
-  try {
-    const next = await prepareScene(file, credentials, count => {
-      if (generation === run) $('import-status').textContent = `Generating layers and maps (${count} of 3 ready).`;
-    }, run.signal);
-    if (generation !== run) return;
-    setScene(next);
+bindImageImport({
+  kinds: ['layers', 'normals', 'depth'],
+  onReady(scene) {
+    setScene(scene);
     resetRig();
-    $('key').value = '';
-    $('import').close();
     $('status').textContent = renderer.supported ? 'Layers, normals and depth are ready.' : 'Maps are ready. Live lighting requires WebGL.';
-  } catch (error) {
-    if (generation === run) $('import-status').textContent = error.message || 'Image preparation failed.';
-  } finally {
-    if (generation === run) {
-      generation = undefined;
-      $('prepare').disabled = false;
-      $('file').disabled = false;
-    }
-  }
+  },
 });
 
 sample = sampleScene();
