@@ -2,16 +2,11 @@ import {makeCanvas} from './assets.js';
 import {bindImageImport} from './import.js';
 import {letteringSample} from './lettering-sample.js';
 import {createLetteringRenderer,inspectMask} from './lettering-renderer.js';
+import {labelFont} from './label-fonts.js';
 
 const $=id=>document.getElementById(id);
 const canvas=$('surface'), frame=$('frame'), handle=$('handle');
 const renderer=createLetteringRenderer(canvas);
-const fonts={
-  serif:'italic 800 $px "Playfair Display", Georgia, serif',
-  condensed:'800 $px "Barlow Condensed", "Arial Narrow", sans-serif',
-  display:'800 $px "Bricolage Grotesque", Arial, sans-serif',
-  grotesk:'700 $px "Space Grotesk", Arial, sans-serif',
-};
 const tabs=[...document.querySelectorAll('[data-view]')];
 const bitmap=makeCanvas(1,1);
 let scene, sample, surfaces, mask, anchor=[.5,.5], view='design', pending, drag;
@@ -19,7 +14,7 @@ let rebuildText=true;
 
 function textTexture(){
   const size=Math.max(1,Math.round(Math.min(canvas.width,canvas.height)*$('size').valueAsNumber/100));
-  const font=fonts[$('font').value].replace('$',String(size));
+  const font=labelFont($('font').value,size);
   const lines=$('copy').value.split(/\r?\n/);
   const ctx=bitmap.getContext('2d');
   ctx.font=font;
@@ -66,7 +61,7 @@ function setView(next){
 }
 
 function loadFont(){
-  const font=fonts[$('font').value].replace('$','24');
+  const font=labelFont($('font').value,24);
   document.fonts?.load(font,$('copy').value || 'Sunset').then(()=>queue(true),()=>{});
 }
 

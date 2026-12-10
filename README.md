@@ -6,6 +6,7 @@ A browser-based portal for Nano Banana 3 demos. Choose a demo from the thumbnail
 - **Parallax Viewer** turns image layers into textured depth meshes. Drag or use the arrow keys in the viewport to orbit, and use the zoom and depth controls to explore the scene. On a supported phone, select **Enable tilt** and allow motion access. **Center view** resets the orbit and recalibrates phone tilt.
 - **Surface Lettering** lets you type a label, choose a typeface and ink color, then drag the text onto a selected object. Adjust the size, angle and wrap, compare it with the original, or save the finished design as PNG. The included soda can is ready to edit without a key.
 - **Move Layers** lets you select an object in the viewport or layer list, drag it sideways or vertically, and change its depth with the Z slider or Page Up and Page Down. Switch to **Orbit scene** to inspect the layout from an angle. **Reset layout** restores the original placement of the extracted cutouts.
+- **Text Between Layers** lets you add multiple text blocks. Select a block in the layer stack and use **Placement** to put it behind a foreground object or in front of the whole scene. Drag to move the text and save the composited PNG.
 
 ## Run locally
 
@@ -51,3 +52,7 @@ The upload workflow requests transparent object layers and a camera-space normal
 The demo requests the same full-canvas cutouts and relative depth as Parallax Viewer. Every foreground cutout has its own X, Y, and Z offset on its textured depth mesh. Moving a layer forward can change its apparent size and occlusion. The inpainted background stays in place. If WebGL is unavailable, the layer list and position controls can still reposition flat cutouts.
 
 [Nano Banana 3 visual perception guide](https://aistudio.google.com/learn/visual-perception-with-nano-banana-3)
+
+## How text occlusion works
+
+The upload workflow requests ordered foreground cutouts and an inpainted background from Nano Banana 3. Each text block is drawn at its chosen slot in the stack. The alpha channels of layers above it determine how much of the lettering they cover, including soft and semi-transparent edges. Text editing, dragging, and PNG export happen in the browser without further API calls.

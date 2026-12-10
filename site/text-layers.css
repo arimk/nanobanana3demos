@@ -1,0 +1,10 @@
+.text-layers{--accent:#a9dcd4}
+.text-layers .letter-frame{cursor:default}
+.text-layers .stack-row{display:flex;align-items:center;gap:.45rem;min-height:37px;padding:.2rem .48rem;border:1px solid #36363b;border-radius:6px;background:#232325}
+.text-layers .stack-row img{width:37px;height:24px;object-fit:contain;background:repeating-conic-gradient(#2c2c31 0% 25%,#202023 0% 50%) 0 0 / 8px 8px}
+.text-layers .stack-row label{flex:1}
+.text-layers .text-row{padding:0}
+.text-layers .text-row button{display:flex;align-items:center;gap:.55rem;width:100%;min-height:35px;padding:.32rem .55rem;text-align:left;background:transparent;border:0}
+.text-layers .text-row:has(button[aria-pressed=true]){border-color:#5c8b83;background:#273836}
+.text-layers .text-row button span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.text-layers .text-symbol{display:grid;place-items:center;flex:none;width:25px;height:23px;border:1px solid #686873;border-radius:4px;font-family:Georgia,serif;font-size:.95rem;background:#1a1b1c}
