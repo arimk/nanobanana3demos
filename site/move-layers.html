@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Move image layers independently in 3D space using Nano Banana 3 depth and cutouts.">
+  <title>Move Layers · Banana Lab</title>
+  <link rel="stylesheet" href="./studio.css">
+  <link rel="stylesheet" href="./parallax.css">
+  <link rel="stylesheet" href="./move-layers.css">
+  <script type="module" src="./move-layers.js"></script>
+</head>
+<body class="move-layers">
+  <header class="topbar"><a class="brand" href="./index.html"><span class="logo" aria-hidden="true">✷</span> Banana Lab</a><a class="quiet nav-link" href="./index.html">All demos</a></header>
+  <main>
+    <section class="intro">
+      <div><p class="eyebrow">NANO BANANA 3 / IMAGE EXPERIMENTS</p><h1>Move Layers</h1><p class="subtitle">Rearrange objects from a still image, then orbit the scene to see where they sit in depth.</p></div>
+      <div class="actions"><button id="sample" type="button">Load sample</button><button id="upload" type="button" class="primary">Upload image</button></div>
+    </section>
+    <div class="workspace">
+      <section class="viewer" aria-label="Layer arrangement viewport">
+        <div class="viewer-top">
+          <div class="tabs" role="group" aria-label="Drag mode"><button type="button" data-mode="move" aria-pressed="true">Move layer</button><button type="button" data-mode="orbit" aria-pressed="false">Orbit scene</button></div>
+          <button id="compare" type="button" class="quiet" aria-pressed="false">Original</button>
+        </div>
+        <div class="stage"><div class="parallax-frame" id="frame" tabindex="0" aria-label="Layer scene. Drag to move the selected object. Use arrow keys for horizontal and vertical movement and Page Up or Page Down for depth.">
+          <canvas class="parallax-surface" id="surface" aria-hidden="true"></canvas>
+          <div class="parallax-world" id="world" aria-hidden="true" hidden></div>
+          <div class="parallax-reference" id="reference" aria-hidden="true" hidden></div>
+          <button type="button" id="marker" aria-label="Move the selected layer with arrow keys or Page Up and Page Down" title="Drag to move the selected layer" hidden>✥</button>
+        </div></div>
+        <footer class="viewer-foot"><span id="scene-name"></span><span id="scene-size"></span></footer>
+      </section>
+      <aside class="inspector" aria-label="Layer controls">
+        <section class="panel">
+          <div class="panel-head"><h2>Layers</h2><span id="layer-count" class="meta"></span></div>
+          <div id="layer-list" class="layer-list"></div>
+        </section>
+        <section class="panel">
+          <div class="panel-head"><h2>Position</h2><button id="reset-layer" class="quiet" type="button">Reset layer</button></div>
+          <div class="properties move-properties">
+            <label>Horizontal (X) <output id="x-val"></output><input id="x" type="range" min="-1.4" max="1.4" step=".01"></label>
+            <label>Vertical (Y) <output id="y-val"></output><input id="y" type="range" min="-1" max="1" step=".01"></label>
+            <label>Depth (Z) <output id="z-val"></output><input id="z" type="range" min="-.85" max=".7" step=".01"></label>
+          </div>
+          <p class="meta axis-note">Increase Z to bring the layer closer.</p>
+          <div class="panel-actions"><button id="reset-scene" type="button" class="quiet">Reset layout</button><button id="center-camera" type="button" class="quiet">Center camera</button></div>
+        </section>
+      </aside>
+    </div>
+    <p id="status" role="status" class="status"></p>
+  </main>
+  <dialog id="import"><div class="dialog-head"><h2>Prepare your image</h2><form method="dialog"><button class="quiet">Close</button></form></div>
+    <form id="import-form">
+      <p>Nano Banana 3 separates foreground objects, fills in the background, and estimates depth. Your selected image goes to Google when you start.</p>
+      <label class="file-label">Image <input id="file" type="file" accept="image/png,image/jpeg,image/webp" required></label>
+      <label id="key-row">Gemini API key <input id="key" type="password" maxlength="256" placeholder="Paste your Gemini API key" autocomplete="off" spellcheck="false"></label>
+      <p id="key-note" class="meta">Your key is used for this request and cleared when the dialog closes. <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">Get a Gemini key</a></p>
+      <p id="import-status" role="status"></p>
+      <button id="prepare" type="submit" class="primary">Generate layers and depth</button>
+    </form>
+  </dialog>
+</body>
+</html>

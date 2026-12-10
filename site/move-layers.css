@@ -1,0 +1,10 @@
+.move-layers{--accent:#c5c6ff}
+.move-layers .parallax-frame[data-mode=move]{cursor:move}
+.move-layers .parallax-frame[data-mode=orbit]{cursor:grab}
+.move-layers .parallax-frame[data-mode=orbit]:active{cursor:grabbing}
+.move-layers .layer button{flex:1;align-self:stretch;text-align:left;background:transparent;border-color:transparent;padding:.28rem .3rem}
+.move-layers .layer button:disabled{opacity:.7}
+.move-layers .layer:has(button[aria-pressed=true]){border-color:#7776ba;background:#323148}
+.move-properties{margin-top:.7rem}
+.axis-note{margin:.65rem 0 0}
+#marker{position:absolute;transform:translate(-50%,-50%);width:32px;height:32px;display:grid;place-items:center;line-height:1;padding:0;border-radius:50%;border:1px solid #fff9;background:#151516a8;color:#fff;cursor:move;touch-action:none;box-shadow:0 2px 6px #0008}

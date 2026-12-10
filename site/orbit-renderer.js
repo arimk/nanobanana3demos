@@ -1,15 +1,19 @@
 import {makeCanvas} from './assets.js';
 
+const focus = 3.1;
+const zeroOffset = [0, 0, 0];
+
 const vertexSource = `
 attribute vec3 surface;
 uniform float aspect, yaw, pitch, strength, zoom, layerBias;
+uniform vec3 translation;
 varying vec2 uv;
 void main() {
   uv = clamp(surface.xy, 0., 1.);
-  const float focus = 3.1;
+  const float focus = ${focus};
   float z = (surface.z - .46) * 1.65 * strength + layerBias;
   vec2 screen = vec2((surface.x * 2. - 1.) * aspect, 1. - surface.y * 2.);
-  vec3 p = vec3(screen * (focus-z) / focus, z);
+  vec3 p = vec3(screen * (focus-z) / focus, z) + translation;
   float cy = cos(yaw), sy = sin(yaw), cx = cos(pitch), sx = sin(pitch);
   p = vec3(cy*p.x + sy*p.z, p.y, -sy*p.x + cy*p.z);
   p = vec3(p.x, cx*p.y - sx*p.z, sx*p.y + cx*p.z - focus / zoom);
@@ -19,12 +23,47 @@ void main() {
 const fragmentSource = `
 precision mediump float;
 uniform sampler2D image;
+uniform float pickId;
 varying vec2 uv;
 void main() {
   vec4 pixel = texture2D(image, uv);
   if (pixel.a < .025) discard;
-  gl_FragColor = pixel;
+  if (pickId > 0. && pixel.a < .18) discard;
+  gl_FragColor = pickId > 0. ? vec4(pickId / 255., 0., 0., 1.) : pixel;
 }`;
+
+const rotateY = ([x,y,z], angle) => {
+  const c=Math.cos(angle), s=Math.sin(angle);
+  return [c*x+s*z,y,c*z-s*x];
+};
+const rotateX = ([x,y,z], angle) => {
+  const c=Math.cos(angle), s=Math.sin(angle);
+  return [x,c*y-s*z,s*y+c*z];
+};
+const localZ = (layer,index,camera) => (layer.nearness-.46)*1.65*camera.strength+index*.007;
+
+export function projectLayerCenter(layer,index,camera,aspect) {
+  const [u,v]=layer.center;
+  const z=localZ(layer,index,camera);
+  const scale=(focus-z)/focus;
+  const offset=layer.offset ?? zeroOffset;
+  const point=[(u*2-1)*aspect*scale+offset[0],(1-v*2)*scale+offset[1],z+offset[2]];
+  const [x,y,rotatedZ]=rotateX(rotateY(point,camera.yaw),camera.pitch);
+  const distance=focus/camera.zoom-rotatedZ;
+  if(distance<=.1) return null;
+  return [.5+x*focus/(2*aspect*distance),.5-y*focus/(2*distance)];
+}
+
+export function pointOnLayerPlane(u,v,layer,index,camera,aspect) {
+  const unrotate=point=>rotateY(rotateX(point,-camera.pitch),-camera.yaw);
+  const [ox,oy,oz]=unrotate([0,0,focus/camera.zoom]);
+  const [dx,dy,dz]=unrotate([(u*2-1)*aspect/focus,(1-v*2)/focus,-1]);
+  if(Math.abs(dz)<.01) return null;
+  const z=localZ(layer,index,camera)+(layer.offset ?? zeroOffset)[2];
+  const distance=(z-oz)/dz;
+  if(distance<=0) return null;
+  return [ox+dx*distance,oy+dy*distance];
+}
 
 function samplePixels(source, width, height) {
   const canvas = makeCanvas(width, height);
@@ -121,9 +160,16 @@ function prepareMeshes(scene, layers) {
   const samples = new Uint8Array(points);
   const pixels = samplePixels(scene.depth, columns, rows);
   const alpha = layers.map(layer => samplePixels(layer.image, columns, rows));
+  const centers = layers.map(() => [0,0,0]);
   for (let i = 0; i < points; i++) {
     const p = i*4;
     samples[i] = 255 - Math.round((pixels[p] + pixels[p+1] + pixels[p+2]) / 3);
+    for(let index=0;index<layers.length;index++){
+      const weight=alpha[index][p+3]/255;
+      centers[index][0]+=(i%columns+.5)*weight;
+      centers[index][1]+=(Math.floor(i/columns)+.5)*weight;
+      centers[index][2]+=weight;
+    }
     for (let index = layers.length-1; index > 0; index--) {
       if (alpha[index][p+3] < 128) continue;
       owners[i] = index;
@@ -131,6 +177,8 @@ function prepareMeshes(scene, layers) {
     }
   }
   return layers.map((layer, i) => {
+    const [sumX,sumY,count]=centers[i];
+    layer.center=count ? [sumX/(count*columns),sumY/(count*rows)] : [.5,.5];
     const depth = layerDepths(layer, owners, samples, columns, rows, i, layers.length);
     return makeMesh(depth, columns, rows, i === 0);
   });
@@ -151,7 +199,8 @@ export function createOrbitRenderer(canvas, fallback) {
         this.layers.forEach(layer => {
           layer.image.hidden = !layer.visible;
           const shift = (1 + layer.nearness*6) * strength;
-          layer.image.style.transform = `translate(${yaw*shift}%, ${pitch*shift}%) scale(${zoom + .075*strength})`;
+          const [x,y,z]=layer.offset ?? zeroOffset;
+          layer.image.style.transform = `translate(${yaw*shift+x*35}%, ${pitch*shift-y*50}%) scale(${zoom + .075*strength + z*.24})`;
         });
       },
     };
@@ -175,7 +224,7 @@ export function createOrbitRenderer(canvas, fallback) {
   gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
   const attribute = gl.getAttribLocation(shader, 'surface');
   gl.enableVertexAttribArray(attribute);
-  const uniforms = Object.fromEntries(['aspect','yaw','pitch','strength','zoom','layerBias']
+  const uniforms = Object.fromEntries(['aspect','yaw','pitch','strength','zoom','layerBias','translation','pickId']
     .map(name => [name, gl.getUniformLocation(shader, name)]));
   const buffer = (target, data) => {
     const handle = gl.createBuffer();
@@ -184,6 +233,26 @@ export function createOrbitRenderer(canvas, fallback) {
     return handle;
   };
   let meshes = [];
+  function draw({yaw,pitch,strength,zoom}, picking=false) {
+    if(picking) gl.disable(gl.BLEND);
+    else gl.enable(gl.BLEND);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.uniform1f(uniforms.yaw,yaw);
+    gl.uniform1f(uniforms.pitch,pitch);
+    gl.uniform1f(uniforms.strength,strength);
+    gl.uniform1f(uniforms.zoom,zoom);
+    meshes.forEach((mesh,i)=>{
+      if(!mesh.layer.visible) return;
+      gl.uniform1f(uniforms.layerBias,i*.007);
+      gl.uniform3fv(uniforms.translation,mesh.layer.offset ?? zeroOffset);
+      gl.uniform1f(uniforms.pickId,picking ? i+1 : 0);
+      gl.bindTexture(gl.TEXTURE_2D,mesh.texture);
+      gl.bindBuffer(gl.ARRAY_BUFFER,mesh.vertices);
+      gl.vertexAttribPointer(attribute,3,gl.FLOAT,false,0,0);
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,mesh.indices);
+      gl.drawElements(gl.TRIANGLES,mesh.count,gl.UNSIGNED_SHORT,0);
+    });
+  }
   return {
     is3D: true,
     setScene(scene, layers) {
@@ -212,21 +281,15 @@ export function createOrbitRenderer(canvas, fallback) {
         };
       });
     },
-    draw({yaw, pitch, strength, zoom}) {
-      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-      gl.uniform1f(uniforms.yaw, yaw);
-      gl.uniform1f(uniforms.pitch, pitch);
-      gl.uniform1f(uniforms.strength, strength);
-      gl.uniform1f(uniforms.zoom, zoom);
-      meshes.forEach((mesh, i) => {
-        if (!mesh.layer.visible) return;
-        gl.uniform1f(uniforms.layerBias, i*.007);
-        gl.bindTexture(gl.TEXTURE_2D, mesh.texture);
-        gl.bindBuffer(gl.ARRAY_BUFFER, mesh.vertices);
-        gl.vertexAttribPointer(attribute, 3, gl.FLOAT, false, 0, 0);
-        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, mesh.indices);
-        gl.drawElements(gl.TRIANGLES, mesh.count, gl.UNSIGNED_SHORT, 0);
-      });
+    draw,
+    pick(u,v,camera) {
+      if(u<0 || u>=1 || v<0 || v>=1) return -1;
+      const pixel=new Uint8Array(4);
+      draw(camera,true);
+      gl.readPixels(Math.floor(u*canvas.width),canvas.height-1-Math.floor(v*canvas.height),1,1,gl.RGBA,gl.UNSIGNED_BYTE,pixel);
+      draw(camera);
+      const index=pixel[0]-1;
+      return index<meshes.length ? index : -1;
     },
   };
 }

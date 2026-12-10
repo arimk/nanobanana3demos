@@ -5,6 +5,7 @@ A browser-based portal for Nano Banana 3 demos. Choose a demo from the thumbnail
 - **Real-Time Relighting Studio** lets you drag up to four point lights over a scene. Select a light to control color, intensity, height and falloff. Compare the original with the relit image, inspect maps, toggle or download layers, and save the current view as PNG.
 - **Parallax Viewer** turns image layers into textured depth meshes. Drag or use the arrow keys in the viewport to orbit, and use the zoom and depth controls to explore the scene. On a supported phone, select **Enable tilt** and allow motion access. **Center view** resets the orbit and recalibrates phone tilt.
 - **Surface Lettering** lets you type a label, choose a typeface and ink color, then drag the text onto a selected object. Adjust the size, angle and wrap, compare it with the original, or save the finished design as PNG. The included soda can is ready to edit without a key.
+- **Move Layers** lets you select an object in the viewport or layer list, drag it sideways or vertically, and change its depth with the Z slider or Page Up and Page Down. Switch to **Orbit scene** to inspect the layout from an angle. **Reset layout** restores the original placement of the extracted cutouts.
 
 ## Run locally
 
@@ -44,3 +45,9 @@ The viewer offers a limited orbit around the front of the scene. A single source
 The upload workflow requests transparent object layers and a camera-space normal map from Nano Banana 3. Choose a foreground layer to mask the ink. The renderer integrates the normal angles along each axis so text compresses at steep angles, then shades the ink using the photograph beneath it. Editing, dragging, and PNG export happen in the browser. The resulting fit depends on the generated mask and normals.
 
 [fofr's live SVG editing examples](https://fofr.ai/live-svg-editing-with-nano-banana-3) inspired the live wrapped lettering interaction.
+
+## How Move Layers works
+
+The demo requests the same full-canvas cutouts and relative depth as Parallax Viewer. Every foreground cutout has its own X, Y, and Z offset on its textured depth mesh. Moving a layer forward can change its apparent size and occlusion. The inpainted background stays in place. If WebGL is unavailable, the layer list and position controls can still reposition flat cutouts.
+
+[Nano Banana 3 visual perception guide](https://aistudio.google.com/learn/visual-perception-with-nano-banana-3)
